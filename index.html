@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN" data-layout="wide">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2e8d5">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>架空输电线路设计 · 3D 互动全解（12 章 73 节）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="map-paper.js"></script>
+  <script defer src="profile.js"></script>
+  <script defer src="curriculum.js"></script>
+  <script defer src="curriculum-part2.js"></script>
+  <script defer src="scene-assets.js"></script>
+  <script defer src="scene-clearance.js"></script>
+  <script defer src="scene-engine.js"></script>
+  <script defer src="scene-scenes-2.js"></script>
+  <script defer src="lesson.js"></script>
+</head>
+<body>
+<canvas id="sheetMap" aria-hidden="true"></canvas>
+
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="ico-tower" viewBox="0 0 24 24"><path d="M8.5 21 11 4h2l2.5 17M6 21h12M6.5 9.5 12 6l5.5 3.5M4.5 14l7.5-3.5L19.5 14M9.5 17.5l5-3.5m-5 0 5 3.5"/></symbol>
+    <symbol id="ico-hill" viewBox="0 0 24 24"><path d="M3 18 9 9l4 5 3-4 5 8H3Z"/><path d="M6 7c4 4 8 4 12 0" stroke-dasharray="2 2"/></symbol>
+    <symbol id="ico-insulator" viewBox="0 0 24 24"><path d="M12 3v18M8 7h8M7.5 11h9M8 15h8M9 19h6"/></symbol>
+    <symbol id="ico-wind" viewBox="0 0 24 24"><path d="M4 9h11a3 3 0 1 0-3-3M4 14h14a3 3 0 1 1-3 3M6 19h8"/></symbol>
+    <symbol id="ico-pulley" viewBox="0 0 24 24"><circle cx="12" cy="11" r="5"/><circle cx="12" cy="11" r="1.5"/><path d="M4 16 12 6l8 10"/></symbol>
+    <symbol id="ico-drone" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></symbol>
+    <symbol id="ico-bundle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5v4.5M12 14.5V19M5 12h4.5M14.5 12H19"/></symbol>
+    <symbol id="ico-ruler" viewBox="0 0 24 24"><path d="M7 4v16M7 7h4M7 11h3M7 15h4M7 19h3M14 5v14m-2-12 2-2 2 2m-4 10 2 2 2-2"/></symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24"><path d="M12 4 3 19h18L12 4Z"/><path d="M12 10v4"/><circle cx="12" cy="16.5" r=".7" fill="currentColor"/></symbol>
+    <symbol id="ico-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></symbol>
+    <symbol id="ico-book" viewBox="0 0 24 24"><path d="M12 6.5c-2.6-1.7-5.5-1.8-8.5-1v13c3-.8 5.9-.7 8.5 1 2.6-1.7 5.5-1.8 8.5-1v-13c-3-.8-5.9-.7-8.5 1Zm0 0v13"/></symbol>
+    <symbol id="ico-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="ico-ccw" viewBox="0 0 24 24"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.6 6.8"/><path d="M4.5 5.5v5h5"/></symbol>
+    <symbol id="ico-cw" viewBox="0 0 24 24"><path d="M19.5 10.5a7.5 7.5 0 1 0-1.6 6.8"/><path d="M19.5 5.5v5h-5"/></symbol>
+    <symbol id="ico-restart" viewBox="0 0 24 24"><path d="M6 6v12"/><path d="M18 6 9 12l9 6V6Z"/></symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24"><path d="M5.5 12.5 10 17l8.5-9.5"/></symbol>
+    <symbol id="ico-cross" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="ico-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="ico-expand" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></symbol>
+    <symbol id="ico-collapse" viewBox="0 0 24 24"><path d="M20 9h-5V4M4 15h5v5M15 9l5-5M9 15l-5 5"/></symbol>
+    <symbol id="ico-chev-left" viewBox="0 0 24 24"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></symbol>
+    <symbol id="ico-chev-right" viewBox="0 0 24 24"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></symbol>
+    <symbol id="ico-chev-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="ico-slice" viewBox="0 0 24 24"><path d="M3 4v15h18M5 14l5-5 5 4 6-7"/></symbol>
+    <symbol id="ico-flat" viewBox="0 0 24 24"><path d="M3 16h18"/></symbol>
+    <symbol id="ico-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="appRoot">
+  <aside class="sidebar" id="sidebar" aria-label="课程快速导航">
+    <button type="button" class="sidebar__toggle" id="sidebarToggle" aria-controls="chapterNav" aria-expanded="false" aria-label="展开或收起章节导航">
+      <svg><use href="#ico-menu"/></svg>
+    </button>
+
+    <nav class="sidebar__nav" id="chapterNav" aria-label="章节导航"></nav>
+    <button type="button" class="sidebar__item" id="openLessonsSidebar" title="浏览全部 12 章（73 节）">
+      <svg aria-hidden="true"><use href="#ico-grid"/></svg>
+      <span class="sidebar__label">全部 12 章</span>
+    </button>
+
+    <div class="sidebar__topo" aria-hidden="true">
+      <svg viewBox="0 0 74 160" fill="none">
+        <path d="M-8 32c22-14 48 16 88 2M-6 58c28-10 42 22 86 8M-10 86c32-12 52 14 90 4M-4 114c24-8 48 20 84 12M-8 142c30-14 54 12 88 2" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <button type="button" class="sidebar__lang" id="openSourcesSidebar" title="课程大纲总表与标准规范">
+      <svg><use href="#ico-book"/></svg>
+      <span>大纲</span>
+    </button>
+  </aside>
+
+  <main class="stage" id="stageMain">
+    <div class="stage__scene is-orbit" id="sceneStage">
+      <canvas id="webglCanvas" aria-label="三维输电线路互动教学场景"></canvas>
+      <svg id="profile" role="img" aria-label="线路纵断面，挂点连线、导线和地面的对照图" hidden></svg>
+    </div>
+
+    <div class="tags" id="tags" aria-label="场景部件标签"></div>
+
+    <div class="callout" id="callout" hidden aria-hidden="true">
+      <div class="callout__dot"></div>
+      <svg class="callout__line" id="calloutSvg">
+        <path class="callout__stroke-bg" d=""/>
+        <path class="callout__stroke-fg" d=""/>
+      </svg>
+      <div class="callout__label" id="calloutLabel"></div>
+    </div>
+
+    <header class="brand">
+      <div class="brand__logo" aria-hidden="true">
+        <svg viewBox="0 0 82 84" fill="none">
+          <path d="M8 70c12-10 20-16 32-15 11 1 20 8 34 15" stroke="#2c4a37" stroke-width="2" stroke-linecap="round"/>
+          <path d="M13 75c18-6 36-6 56 0" stroke="#7d8c73" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M35 62 39 14h4l4 48" stroke="#2c4a37" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M27 26l14-7 14 7M24 36l17-5 17 5M36 46l10-6m-10 0 10 6" stroke="#2c4a37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 61l5-14 5 14zM57 60l4-11 4 11z" fill="#2c4a37" fill-opacity=".18" stroke="#2c4a37" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="41" cy="14" r="2.6" fill="#e8692b"/>
+        </svg>
+      </div>
+      <div class="brand__text">
+        <h1 class="brand__title">输电线路现场课</h1>
+        <p class="brand__tagline">架空输电线路 · 三维模型与现场算例</p>
+      </div>
+      <div class="brand__rule" aria-hidden="true"></div>
+    </header>
+
+    <div class="player" id="playerBar" role="toolbar" aria-label="视角与播放控制">
+      <div class="player__group">
+        <button type="button" class="player__btn" id="camCCW" title="逆时针旋转视角" aria-label="逆时针旋转视角">
+          <svg><use href="#ico-ccw"/></svg>
+        </button>
+        <button type="button" class="player__btn compass-btn" id="camReset" title="回正默认视角（点击复位）" aria-label="指南针复位视角">
+          <svg class="compass-dial" id="compassDial" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/>
+            <polygon points="14,5 16.8,14 14,12.2 11.2,14" fill="#e8692b"/>
+            <polygon points="14,23 16.8,14 14,15.8 11.2,14" fill="currentColor" opacity=".65"/>
+          </svg>
+        </button>
+        <button type="button" class="player__btn" id="camCW" title="顺时针旋转视角" aria-label="顺时针旋转视角">
+          <svg><use href="#ico-cw"/></svg>
+        </button>
+      </div>
+
+      <div class="player__view-toggle" id="sagViewSwitch" hidden>
+        <button type="button" id="show3d" aria-pressed="true"><svg><use href="#ico-hill"/></svg>3D</button>
+        <button type="button" id="show2d" aria-pressed="false"><svg><use href="#ico-slice"/></svg>纵断面</button>
+      </div>
+
+      <div class="player__sep" id="playbackSep"></div>
+
+      <div class="player__group player__playback" id="playbackGroup">
+        <button type="button" class="player__btn" id="btnRestart" title="重播本章" aria-label="重播本章">
+          <svg><use href="#ico-restart"/></svg>
+        </button>
+        <button type="button" class="player__btn player__btn--primary" id="btnPlay" title="播放或暂停" aria-label="播放或暂停">
+          <svg id="playIcon"><use href="#ico-pause"/></svg>
+        </button>
+        <button type="button" class="player__speed" id="btnSpeed" title="切换播放倍速">1×</button>
+      </div>
+    </div>
+
+    <div class="status" id="statusBar">
+      <button type="button" class="status__course" id="statusCourseBtn" title="切换章节">
+        <span class="status__icon" id="statusIcon"><svg><use href="#ico-insulator"/></svg></span>
+        <span class="status__meta">
+          <span class="status__name" id="statusName">架空输电线路基本知识</span>
+          <span class="status__prog">
+            <span class="progress"><span class="progress__fill" id="statusProgressFill" style="width:11%"></span></span>
+            <span class="status__count" id="statusCounter">1/11</span>
+          </span>
+        </span>
+      </button>
+      <button type="button" class="status__credit" id="openSourcesBtn" title="全课大纲与标准出处" aria-label="全课大纲与标准出处">
+        <svg><use href="#ico-book"/></svg>
+      </button>
+    </div>
+
+    <section class="guide" id="guidePanel" aria-label="分步讲解与互动面板">
+      <div class="tabs" id="guideTabs" role="tablist">
+        <button type="button" class="tabs__tab is-active" role="tab" aria-selected="true" data-tab="steps">步骤</button>
+        <button type="button" class="tabs__tab" role="tab" aria-selected="false" data-tab="why">讲解</button>
+        <button type="button" class="tabs__tab" role="tab" aria-selected="false" data-tab="tips">提示</button>
+        <span class="tabs__ink" id="tabsInk"></span>
+      </div>
+
+      <div class="card guide__card" id="guideCard">
+        <div class="guide__head">
+          <div class="guide__titles">
+            <span class="guide__badge" id="guideBadge">第一章 · 1.1–1.5</span>
+            <h2 class="guide__title" id="guideTitle">杆塔本体</h2>
+          </div>
+          <div class="guide__actions">
+            <button type="button" class="guide__mobile-lessons" id="mobileLessonsBtn" aria-label="全部 12 章">
+              <svg><use href="#ico-grid"/></svg>
+            </button>
+            <button type="button" class="guide__expand" id="guideExpand" title="放大或恢复场景" aria-label="放大或恢复场景">
+              <svg id="expandIcon"><use href="#ico-expand"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="guide__body" id="guideBody"></div>
+
+        <!-- Chapter 4 Interactive Sag & Clearance Lab -->
+        <div class="sag-dock" id="sagDock" hidden>
+          <div class="sag-readouts" id="readings">
+            <div class="sag-metric sag">
+              <span class="sag-metric__name"><i></i>弧垂</span>
+              <span class="sag-metric__val"><b id="sagValue">4.0</b><small>m</small></span>
+            </div>
+            <div class="sag-metric clear">
+              <span class="sag-metric__name"><i></i>对地垂直距离</span>
+              <span class="sag-metric__val"><b id="clearValue">26.0</b><small>m</small></span>
+            </div>
+            <div class="sag-elevs">
+              <span>导线标高 <b id="wireValue">26.0 m</b></span>
+              <span>地面标高 <b id="groundValue">0.0 m</b></span>
+            </div>
+          </div>
+
+          <div class="sag-slider-row" id="sagSliderWrap">
+            <div class="sag-slider-head">
+              <label for="position">沿线测点 · 距 A 塔</label>
+              <output id="positionText" for="position">100 m</output>
+            </div>
+            <input type="range" id="position" min="0" max="200" step="1" value="100" aria-label="测点距 A 塔的水平距离">
+            <div class="sag-slider-foot">
+              <div class="sag-quick">
+                <button type="button" id="to50">移到山肩</button>
+                <button type="button" id="to100">移到档中央</button>
+              </div>
+              <div class="ground-buttons" role="group" aria-label="切换地形">
+                <button type="button" data-terrain="ridge" aria-pressed="true"><svg><use href="#ico-hill"/></svg>山肩</button>
+                <button type="button" data-terrain="flat" aria-pressed="false"><svg><use href="#ico-flat"/></svg>平地</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="startQuiz" class="sag-quiz-cta">
+            <span>换个山坡考考自己</span>
+            <svg><use href="#ico-arrow"/></svg>
+          </button>
+
+          <div class="sag-quiz-box" id="quiz" hidden>
+            <h3 id="quizTitle"></h3>
+            <p id="quizInstruction"></p>
+            <div class="sag-quiz-actions">
+              <button type="button" id="mark" class="btn-dark"></button>
+              <button type="button" id="exitQuiz" class="btn-quiet">返回自由测量</button>
+            </div>
+            <p class="sag-quiz-feedback" id="feedback" role="status"></p>
+          </div>
+        </div>
+
+        <!-- Chapter 5 Interactive State-Equation Solver -->
+        <div class="state-dock" id="stateDock" hidden>
+          <div class="state-pills" id="statePills" role="group" aria-label="选择气象工况"></div>
+          <div class="state-readouts">
+            <div class="state-kv"><span>水平应力 σ</span><b id="stateSigma">62.5 MPa</b></div>
+            <div class="state-kv"><span>比载 N/(m·mm²)</span><b id="stateLoad">0.031</b></div>
+            <div class="state-kv"><span>合成面弧垂 f</span><b id="stateSag">1.4 m</b></div>
+          </div>
+          <p class="state-note" id="stateNote"></p>
+        </div>
+
+        <button type="button" class="chapter-jump" id="nextChapterBtn">
+          <span id="nextChapterText">下一章：第二章 设计用气象条件</span>
+          <svg><use href="#ico-arrow"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="lesson" id="lessonBar" aria-label="本章阶段导航">
+      <svg class="lesson__plate" id="lessonPlate" preserveAspectRatio="none" aria-hidden="true">
+        <path id="lessonPlatePath" d=""/>
+      </svg>
+
+      <button type="button" class="lesson__title" id="lessonSwitchBtn">
+        <span id="lessonSwitchText">第 1 章：架空输电线路基本知识</span>
+        <svg><use href="#ico-chev-down"/></svg>
+      </button>
+
+      <div class="lesson__track">
+        <div class="lesson__cards" id="lessonCards">
+          <div class="lesson__cursor" id="lessonCursor" aria-hidden="true"></div>
+        </div>
+        <div class="lesson__navs">
+          <button type="button" class="nav-btn" id="btnPrev" aria-label="上一步">
+            <svg><use href="#ico-chev-left"/></svg>
+            <span>上一步</span>
+          </button>
+          <button type="button" class="nav-btn nav-btn--primary" id="btnNext" aria-label="下一步">
+            <span>下一步</span>
+            <svg><use href="#ico-chev-right"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="notice-toast" id="notice" role="status" hidden></div>
+  </main>
+</div>
+
+<dialog class="lessons" id="lessonsModal" aria-labelledby="lessonsModalTitle">
+  <div class="lessons__panel">
+    <div class="lessons__head">
+      <div>
+        <p class="lessons__eyebrow">三峡大学《架空输电线路设计》 · 全 12 章 73 节</p>
+        <h2 class="lessons__title" id="lessonsModalTitle">选择章节开始 3D 学习</h2>
+      </div>
+      <button type="button" class="lessons__close" id="closeLessonsModal" aria-label="关闭课程列表">
+        <svg><use href="#ico-close"/></svg>
+      </button>
+    </div>
+    <div class="lessons__chips" id="lessonsChips" role="tablist" aria-label="章节分类筛选"></div>
+    <div class="lessons__grid" id="lessonsGrid"></div>
+  </div>
+</dialog>
+
+<dialog class="lessons sources-modal" id="sourcesModal" aria-labelledby="sourcesModalTitle">
+  <div class="lessons__panel">
+    <div class="lessons__head">
+      <div>
+        <p class="lessons__eyebrow">三峡大学国家级一流课程 · 全纲 73 节对照</p>
+        <h2 class="lessons__title" id="sourcesModalTitle">完整课程大纲与技术标准</h2>
+      </div>
+      <button type="button" class="lessons__close" id="closeSourcesModal" aria-label="关闭大纲面板">
+        <svg><use href="#ico-close"/></svg>
+      </button>
+    </div>
+    <div class="course-meta-banner" id="courseMetaBox"></div>
+    <div class="sources__scroll">
+      <h3 class="sources__subhead">全 12 章 73 节交互导览（点击任意章直接进入）</h3>
+      <div class="syllabus-grid" id="syllabusOverview"></div>
+      <h3 class="sources__subhead">规范标准与公开文献出处</h3>
+      <div class="lessons__chips" id="sourcesChips" role="tablist" aria-label="资料来源筛选"></div>
+      <div class="sources__list" id="sourcesList"></div>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>
